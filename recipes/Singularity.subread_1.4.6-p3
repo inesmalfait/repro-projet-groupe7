@@ -1,0 +1,28 @@
+Bootstrap: docker
+From: ubuntu:22.04
+
+%post
+    apt-get update --fix-missing \
+    && apt-get install -y wget ca-certificates
+
+    cd /usr/local/ \
+    && wget -O subread.tar.gz "https://sourceforge.net/projects/subread/files/subread-1.4.6-p3/subread-1.4.6-p3-Linux-x86_64.tar.gz/download" \
+    && tar -xzvf subread.tar.gz \
+    && rm -f subread.tar.gz \
+    && chmod +x subread-1.4.6-p3-Linux-x86_64/bin/* \
+    && mv subread-1.4.6-p3-Linux-x86_64/bin/* /usr/local/bin/ \
+
+    # cleanup
+    cd /usr/local \
+    && rm -rf /usr/local/subread-1.4.6-p3-Linux-x86_64 \
+    && rm -rf /var/lib/apt/lists/*  \
+    && apt-get remove -y wget \
+    && apt-get autoremove -y \
+    && apt-get clean
+
+%environment
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+
+%runscript
+    exec featureCounts "$@"
