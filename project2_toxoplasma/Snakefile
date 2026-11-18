@@ -1,0 +1,28 @@
+import csv
+
+# Read sample metadata
+with open("config/samples.tsv") as file:
+    reader = csv.DictReader(file, delimiter="\t")
+    SAMPLES = [row["run"] for row in reader]
+
+# Final targets: reference files, trimmed reads and Salmon quantifications
+rule all:
+    input:
+        # Reference
+        "data/reference/Mus_musculus.GRCm38.dna.toplevel.fa.gz",
+        "data/reference/Mus_musculus.GRCm38.100.gff3.gz",
+        "data/reference/Mus_musculus.GRCm38.cdna.all.fa.gz",
+
+        # Trimmed paired-end reads
+        expand("results/trimmed/{srr}_1.paired.fastq.gz", srr=SAMPLES),
+        expand("results/trimmed/{srr}_2.paired.fastq.gz", srr=SAMPLES),
+
+        # Salmon quantification
+        expand("results/quantification/{srr}/quant.sf", srr=SAMPLES)
+
+
+# Workflow rules
+include: "workflow/rules/genome.smk"
+include: "workflow/rules/reads.smk"
+include: "workflow/rules/trimming.smk"
+include: "workflow/rules/salmon.smk"
