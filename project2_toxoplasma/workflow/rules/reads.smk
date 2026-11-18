@@ -5,7 +5,7 @@ rule download_reads:
     threads: 4
     shell:
         """
-        cd data/raw/fastq
+        mkdir -p data/raw/fastq
         fasterq-dump --split-files --threads {threads} \
             --outdir data/raw/fastq {wildcards.srr}
         gzip data/raw/fastq/{wildcards.srr}_1.fastq
