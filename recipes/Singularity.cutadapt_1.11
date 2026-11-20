@@ -1,19 +1,12 @@
 Bootstrap: docker
-From: python:3.6-slim
+From: mambaorg/micromamba:1.5.8
 
 %post
-    apt-get update \
-    && apt-get install -y gcc
-
-    pip install --no-cache-dir cutadapt==1.11
-
-    # cleanup
-    apt-get remove -y gcc \
-    && apt-get autoremove -y \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    micromamba install -y -n base -c conda-forge -c bioconda cutadapt=1.11 \
+    && micromamba clean --all --yes
 
 %environment
+    export PATH=/opt/conda/bin:$PATH
     export LANG=C.UTF-8
     export LC_ALL=C.UTF-8
 

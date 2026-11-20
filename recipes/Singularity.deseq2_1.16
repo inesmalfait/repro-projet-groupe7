@@ -1,22 +1,9 @@
 Bootstrap: docker
-From: bioconductor/release_core2:R3.4.1_Bioc3.5
-
-%post
-    # Point Debian Jessie repositories to the Debian archive so apt-get works on a 2017 image
-    sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g' /etc/apt/sources.list
-    sed -i 's|http://security.debian.org|http://archive.debian.org/debian-security|g' /etc/apt/sources.list
-    sed -i '/jessie-updates/d' /etc/apt/sources.list
-
-    apt-get update -o Acquire::Check-Valid-Until=false \
-    && apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-    Rscript -e 'source("https://bioconductor.org/biocLite.R"); biocLite(c("DESeq2", "ggplot2", "dplyr", "httr", "jsonlite"), ask=FALSE)'
+From: quay.io/biocontainers/bioconductor-deseq2:1.16.1--r3.4.1_0
 
 %environment
-    export LANG=C.UTF-8
-    export LC_ALL=C.UTF-8
+    export LANG=C
+    export LC_ALL=C
 
 %runscript
     exec Rscript "$@"
