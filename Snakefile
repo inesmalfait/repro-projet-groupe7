@@ -6,23 +6,20 @@ SAMPLES = ["SRR10379721", "SRR10379722", "SRR10379723",
 
 rule all:
     input:
-        expand("results/trimmed/{sample}.trimmed.fastq.gz", sample=SAMPLES),
-        "results/genome/reference.fasta",
-        "results/genome/reference.gff",
-        "results/index/reference_index.1.ebwt"
+        "results/deseq2/deseq2_results.csv",
+        "results/plots/fig3c_ma_translation.pdf",
+        "results/plots/supp_fig3_ma_all.pdf"
 
 rule download_sra:
     output:
         "results/raw/{sample}.fastq.gz"
     threads: 4
-    # Use container (placeholder)
-    singularity:
-        "docker://damona/sratoolkit:latest" 
+    container:
+        "https://zenodo.org/record/10894351/files/sratoolkit_3.1.0.img" 
     shell:
-        # Uses fasterq-dump --threads and --progress, followed by gzip
         """
-        fasterq-dump --threads {threads} --progress {wildcards.sample} -O results/raw/
-        gzip results/raw/{wildcards.sample}.fastq
+        fasterq-dump --threads {threads} --temp /tmp/{wildcards.sample} --progress {wildcards.sample} -O results/raw/
+        gzip -f results/raw/{wildcards.sample}.fastq
         """
 
 rule trim_reads:
@@ -30,9 +27,8 @@ rule trim_reads:
         "results/raw/{sample}.fastq.gz"
     output:
         "results/trimmed/{sample}.trimmed.fastq.gz"
-    # Load cutadapt 1.11 (placeholder)
-    singularity:
-        "docker://damona/cutadapt:1.11" 
+    container:
+        "containers/cutadapt_1.11.img"
     shell:
         # Quality threshold
         """
@@ -65,12 +61,71 @@ rule index_genome:
         "results/index/reference_index.1.ebwt"
     params:
         prefix="results/index/reference_index"
-    # Load Bowtie 0.12.7 (placeholder)
-    singularity:
-        "docker://damona/bowtie:0.12.7" 
+    container:
+        "containers/bowtie_0.12.7.img"
     shell:
-        # Uses bowtie-build on the full genome fasta file
         """
         mkdir -p results/index/
         bowtie-build {input} {params.prefix}
+        """
+
+rule mapping:
+    input:
+        fastq="results/trimmed/{sample}.trimmed.fastq.gz",
+        index="results/index/reference_index.1.ebwt",
+    output:
+        temp("results/mapped/{sample}.sam")
+    params:
+        index_prefix="results/index/reference_index"
+    threads: 4
+    container:
+        "containers/bowtie_0.12.7.img"
+    shell:
+        """
+        mkdir -p results/mapped
+        bowtie -p {threads} -S {params.index_prefix} <(gunzip -c {input.fastq}) > {output}
+        """
+
+rule sort_index_bam:
+    input:
+        "results/mapped/{sample}.sam"
+    output:
+        bam="results/mapped/{sample}.sorted.bam",
+        bai="results/mapped/{sample}.sorted.bam.bai",
+    threads: 4
+    container:
+        "https://zenodo.org/record/7987999/files/samtools_1.17_minimap2_2.24.0.img"
+    shell:
+        """
+        samtools sort -@ {threads} -o {output.bam} {input}
+        samtools index {output.bam}
+        """
+
+rule count_reads:
+    input:
+        bams=expand("results/mapped/{sample}.sorted.bam", sample=SAMPLES),
+        bais=expand("results/mapped/{sample}.sorted.bam.bai", sample=SAMPLES),
+        gff="results/genome/reference.gff",
+    output:
+        "results/counts/counts.txt"
+    threads: 4
+    container:
+        "containers/subread_1.4.6-p3.img"
+    shell:
+        """
+        featureCounts --extraAttributes Name -t gene -g ID -s 1 -F GTF -T {threads} -a {input.gff} -o {output} {input.bams}
+        """
+
+rule DE_analysis:
+    input:
+        counts="results/counts/counts.txt"
+    output:
+        csv="results/deseq2/deseq2_results.csv",
+        fig3c="results/plots/fig3c_ma_translation.pdf",
+        supp3="results/plots/supp_fig3_ma_all.pdf",
+    container:
+        "containers/deseq2_1.16.img"
+    shell:
+        """
+        Rscript scripts/deseq2_analysis.R {input.counts} {output.csv} {output.fig3c} {output.supp3}
         """
