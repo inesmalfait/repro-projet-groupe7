@@ -119,6 +119,7 @@ rule count_reads:
 rule DE_analysis:
     input:
         counts="results/counts/counts.txt"
+        script="scripts/deseq2_analysis.R",
     output:
         csv="results/deseq2/deseq2_results.csv",
         fig3c="results/plots/fig3c_ma_translation.pdf",
@@ -127,5 +128,5 @@ rule DE_analysis:
         "containers/deseq2_1.16.img"
     shell:
         """
-        Rscript scripts/deseq2_analysis.R {input.counts} {output.csv} {output.fig3c} {output.supp3}
+        Rscript {input.script} {input.counts} {output.csv} {output.fig3c} {output.supp3}
         """
