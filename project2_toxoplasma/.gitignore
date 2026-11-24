@@ -14,3 +14,4 @@ logs/
 # OS / editor
 .DS_Store
 *.swp
+.snakemake/

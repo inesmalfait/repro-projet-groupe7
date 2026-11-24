@@ -1,3 +1,4 @@
+
 import csv
 
 # Read sample metadata
@@ -5,10 +6,10 @@ with open("config/samples.tsv") as file:
     reader = csv.DictReader(file, delimiter="\t")
     SAMPLES = [row["run"] for row in reader]
 
-# Final targets: reference files, trimmed reads and Salmon quantifications
+# Final targets
 rule all:
     input:
-        # Reference
+        # Reference files
         "data/reference/Mus_musculus.GRCm38.dna.toplevel.fa.gz",
         "data/reference/Mus_musculus.GRCm38.100.gff3.gz",
         "data/reference/Mus_musculus.GRCm38.cdna.all.fa.gz",
@@ -18,11 +19,24 @@ rule all:
         expand("results/trimmed/{srr}_2.paired.fastq.gz", srr=SAMPLES),
 
         # Salmon quantification
-        expand("results/quantification/{srr}/quant.sf", srr=SAMPLES)
+        expand("results/quantification/{srr}/quant.sf", srr=SAMPLES),
 
+        # Differential expression
+        "results/differential_expression/DESeq2_day11_all.csv",
+        "results/differential_expression/DESeq2_day11_DET.csv",
+        "results/differential_expression/DESeq2_day11.rds",
+        "results/differential_expression/DESeq2_day33_all.csv",
+        "results/differential_expression/DESeq2_day33_DET.csv",
+        "results/differential_expression/DESeq2_day33.rds"
+	
+	# Venn diagram
+        "results/figures/venn_DET_day11_day33.pdf",
+        "results/figures/venn_DET_day11_day33_shared.csv",
 
 # Workflow rules
 include: "workflow/rules/genome.smk"
 include: "workflow/rules/reads.smk"
 include: "workflow/rules/trimming.smk"
 include: "workflow/rules/salmon.smk"
+include: "workflow/rules/deseq2.smk"
+include: "workflow/rules/venn.smk"
