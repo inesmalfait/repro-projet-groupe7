@@ -1,7 +1,7 @@
-
 rule deseq2:
     input:
         samples = "config/samples.tsv",
+        script = "scripts/deseq2.R",
         quantifications = expand(
             "results/quantification/{srr}/quant.sf",
             srr=SAMPLES
@@ -21,7 +21,7 @@ rule deseq2:
         """
         mkdir -p results/differential_expression logs/deseq2
 
-        Rscript scripts/deseq2.R \
+        Rscript {input.script} \
             {input.samples} \
             results/quantification \
             results/differential_expression \

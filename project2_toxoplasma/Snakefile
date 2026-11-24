@@ -27,7 +27,7 @@ rule all:
         "results/differential_expression/DESeq2_day11.rds",
         "results/differential_expression/DESeq2_day33_all.csv",
         "results/differential_expression/DESeq2_day33_DET.csv",
-        "results/differential_expression/DESeq2_day33.rds"
+        "results/differential_expression/DESeq2_day33.rds",
 	
 	# Venn diagram
         "results/figures/venn_DET_day11_day33.pdf",

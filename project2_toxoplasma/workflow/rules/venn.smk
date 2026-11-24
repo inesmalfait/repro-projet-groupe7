@@ -1,13 +1,11 @@
-
 rule venn:
     input:
         day11 = "results/differential_expression/DESeq2_day11_DET.csv",
-        day33 = "results/differential_expression/DESeq2_day33_DET.csv"
+        day33 = "results/differential_expression/DESeq2_day33_DET.csv",
+        script = "scripts/venn.R"
     output:
         pdf = "results/figures/venn_DET_day11_day33.pdf",
         shared = "results/figures/venn_DET_day11_day33_shared.csv"
-    params:
-        script = "scripts/venn.R"
     log:
         "logs/venn/venn.log"
     container:
@@ -16,7 +14,7 @@ rule venn:
         """
         mkdir -p results/figures logs/venn
 
-        Rscript {params.script} \
+        Rscript {input.script} \
             {input.day11} \
             {input.day33} \
             {output.pdf} \
