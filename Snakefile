@@ -116,6 +116,14 @@ rule count_reads:
         featureCounts -t gene -g ID -s 1 -F GTF -T {threads} -a {input.gff} -o {output} {input.bams}
         """
 
+rule download_kegg_brite:
+    output:
+        "results/annotations/kegg_sao00001.keg"
+    shell:
+        """
+        wget -O {output} "https://rest.kegg.jp/get/br:sao00001"
+        """        
+
 rule DE_analysis:
     input:
         counts="results/counts/counts.txt",
