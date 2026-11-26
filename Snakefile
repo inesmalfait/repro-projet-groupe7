@@ -127,6 +127,8 @@ rule download_kegg_brite:
 rule DE_analysis:
     input:
         counts="results/counts/counts.txt",
+        gff="results/genome/reference.gff",
+        kegg="results/annotations/kegg_sao00001.keg",
         script="scripts/deseq2_analysis.R",
     output:
         csv="results/deseq2/deseq2_results.csv",
