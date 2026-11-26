@@ -118,7 +118,7 @@ rule count_reads:
 
 rule DE_analysis:
     input:
-        counts="results/counts/counts.txt"
+        counts="results/counts/counts.txt",
         script="scripts/deseq2_analysis.R",
     output:
         csv="results/deseq2/deseq2_results.csv",
