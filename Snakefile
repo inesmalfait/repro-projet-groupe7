@@ -28,7 +28,7 @@ rule trim_reads:
     output:
         "results/trimmed/{sample}.trimmed.fastq.gz"
     container:
-        "containers/cutadapt_1.11.img"
+        "https://zenodo.org/records/24558817/files/cutadapt_1.11.img"
     shell:
         # Quality threshold
         """
@@ -62,7 +62,7 @@ rule index_genome:
     params:
         prefix="results/index/reference_index"
     container:
-        "containers/bowtie_0.12.7.img"
+        "https://zenodo.org/records/24558817/files/bowtie_0.12.7.img"
     shell:
         """
         mkdir -p results/index/
@@ -79,7 +79,7 @@ rule mapping:
         index_prefix="results/index/reference_index"
     threads: 4
     container:
-        "containers/bowtie_0.12.7.img"
+        "https://zenodo.org/records/24558817/files/bowtie_0.12.7.img"
     shell:
         """
         mkdir -p results/mapped
@@ -110,7 +110,7 @@ rule count_reads:
         "results/counts/counts.txt"
     threads: 4
     container:
-        "containers/subread_1.4.6-p3.img"
+        "https://zenodo.org/records/24558817/files/subread_1.4.6-p3.img"
     shell:
         """
         featureCounts --extraAttributes Name -t gene -g ID -s 1 -F GTF -T {threads} -a {input.gff} -o {output} {input.bams}
@@ -125,7 +125,7 @@ rule DE_analysis:
         fig3c="results/plots/fig3c_ma_translation.pdf",
         supp3="results/plots/supp_fig3_ma_all.pdf",
     container:
-        "containers/deseq2_1.16.img"
+        "https://zenodo.org/records/24558817/files/deseq2_1.16.img"
     shell:
         """
         Rscript {input.script} {input.counts} {output.csv} {output.fig3c} {output.supp3}
