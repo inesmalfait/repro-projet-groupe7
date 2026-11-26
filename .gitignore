@@ -1,3 +1,5 @@
 *.img
 containers/*.img
 docker/
+images/
+.DS_Store
