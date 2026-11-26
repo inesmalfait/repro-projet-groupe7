@@ -138,5 +138,5 @@ rule DE_analysis:
         "https://zenodo.org/records/24558817/files/deseq2_1.16.img"
     shell:
         """
-        Rscript {input.script} {input.counts} {output.csv} {output.fig3c} {output.supp3}
+        Rscript {input.script} {input.counts} {input.gff} {input.kegg} {output.csv} {output.fig3c} {output.supp3}
         """
