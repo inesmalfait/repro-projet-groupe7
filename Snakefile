@@ -113,7 +113,7 @@ rule count_reads:
         "https://zenodo.org/records/24558817/files/subread_1.4.6-p3.img"
     shell:
         """
-        featureCounts --extraAttributes Name -t gene -g ID -s 1 -F GTF -T {threads} -a {input.gff} -o {output} {input.bams}
+        featureCounts -t gene -g ID -s 1 -F GTF -T {threads} -a {input.gff} -o {output} {input.bams}
         """
 
 rule DE_analysis:
