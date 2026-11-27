@@ -90,14 +90,10 @@ cat("  Down-regulated in persisters:", sum(res_df$significant & res_df$log2FoldC
 
 # Parse GFF3 to map Geneid to locus_tag and GFF gene symbol
 extract_attr <- function(attr_vec, key) {
-  pattern <- paste0("(^|;)", key, "=([^;]+)")
-  m <- regexpr(pattern, attr_vec, perl = TRUE)
+  pattern <- paste0("(^|.*;)", key, "=([^;]+).*$")
+  has_key <- grepl(pattern, attr_vec)
   out <- rep(NA_character_, length(attr_vec))
-  hit <- m > 0
-  if (any(hit)) {
-    matched <- regmatches(attr_vec[hit], m[hit])
-    out[hit] <- sub(paste0("^;?", key, "="), "", matched, perl = TRUE)
-  }
+  out[has_key] <- sub(pattern, "\\2", attr_vec[has_key])
   out
 }
 
@@ -323,21 +319,25 @@ plot_all$sig_status <- ifelse(plot_all$significant, "Significant", "Non-signific
 plot_all <- plot_all[order(plot_all$significant), ]
 
 p_supp3 <- ggplot(plot_all, aes(x = baseMean, y = y_plot)) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey", size = 0.5) +
-  geom_point(aes(fill = sig_status, shape = clip_status),
-             colour = NA, size = 1.6, alpha = 0.55) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50", size = 0.5) +
+  geom_point(aes(colour = sig_status, fill = sig_status, shape = clip_status),
+             size = 1.6, alpha = 0.6) +
   scale_x_log10(
     breaks = c(1, 100, 10000),
     labels = c(expression(10^0), expression(10^2), expression(10^4))
   ) +
   scale_y_continuous(breaks = seq(-4, 4, by = 2)) +
   coord_cartesian(ylim = c(-4.2, 4.2)) +
+  scale_colour_manual(
+    values = c("Non-significant" = "black", "Significant" = "red"),
+    guide = "none"
+  ) +
   scale_fill_manual(
     values = c("Non-significant" = "black", "Significant" = "red"),
     guide = "none"
   ) +
   scale_shape_manual(
-    values = c("normal" = 21, "up" = 24, "down" = 25),
+    values = c("normal" = 16, "up" = 24, "down" = 25),
     guide = "none"
   ) +
   labs(

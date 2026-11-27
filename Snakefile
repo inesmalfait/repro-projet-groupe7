@@ -13,7 +13,7 @@ rule all:
 rule download_sra:
     output:
         "results/raw/{sample}.fastq.gz"
-    threads: 4
+    threads: 2
     container:
         "https://zenodo.org/record/10894351/files/sratoolkit_3.1.0.img" 
     shell:
@@ -122,7 +122,7 @@ rule download_kegg_brite:
     shell:
         """
         wget -O {output} "https://rest.kegg.jp/get/br:sao00001"
-        """        
+        """
 
 rule DE_analysis:
     input:
