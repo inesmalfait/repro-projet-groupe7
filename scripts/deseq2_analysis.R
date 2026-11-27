@@ -17,28 +17,28 @@ if (length(args) < 6) {
   ))
 }
 
-counts_file    <- args[1]
-gff_file       <- args[2]
-kegg_file      <- args[3]
-out_csv        <- args[4]
-out_fig3c      <- args[5]
-out_supp3      <- args[6]
+counts_file <- args[1]
+gff_file <- args[2]
+kegg_file <- args[3]
+out_csv <- args[4]
+out_fig3c <- args[5]
+out_supp3 <- args[6]
 aureowiki_file <- if (length(args) >= 7) args[7] else NULL
 
-dir.create(dirname(out_csv),   recursive = TRUE, showWarnings = FALSE)
+dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 dir.create(dirname(out_fig3c), recursive = TRUE, showWarnings = FALSE)
 dir.create(dirname(out_supp3), recursive = TRUE, showWarnings = FALSE)
 
 # Load featureCounts matrix and map SRR runs to experimental conditions
 counts_raw <- read.delim(
   counts_file,
-  comment.char     = "#",
-  check.names      = FALSE,
+  comment.char = "#",
+  check.names = FALSE,
   stringsAsFactors = FALSE
 )
 
 sample_meta <- data.frame(
-  sample    = c("SRR10379721", "SRR10379722", "SRR10379723",
+  sample = c("SRR10379721", "SRR10379722", "SRR10379723",
                 "SRR10379724", "SRR10379725", "SRR10379726"),
   condition = c("persister", "persister", "persister",
                 "control",   "control",   "control"),
@@ -65,8 +65,8 @@ storage.mode(count_mat) <- "integer"
 # Run DESeq2
 dds <- DESeqDataSetFromMatrix(
   countData = count_mat,
-  colData   = sample_meta,
-  design    = ~ condition
+  colData = sample_meta,
+  design = ~ condition
 )
 
 dds <- DESeq(dds)
@@ -108,13 +108,13 @@ gff_parts <- gff_parts[sapply(gff_parts, length) >= 9]
 
 gff_type <- sapply(gff_parts, `[`, 3)
 gff_attr <- sapply(gff_parts, `[`, 9)
-is_gene  <- gff_type == "gene"
+is_gene <- gff_type == "gene"
 
 gff_map <- data.frame(
-  Geneid    = extract_attr(gff_attr[is_gene], "ID"),
+  Geneid = extract_attr(gff_attr[is_gene], "ID"),
   locus_tag = extract_attr(gff_attr[is_gene], "locus_tag"),
-  gff_gene  = extract_attr(gff_attr[is_gene], "gene"),
-  gff_name  = extract_attr(gff_attr[is_gene], "Name"),
+  gff_gene = extract_attr(gff_attr[is_gene], "gene"),
+  gff_name = extract_attr(gff_attr[is_gene], "Name"),
   stringsAsFactors = FALSE
 )
 no_lt <- is.na(gff_map$locus_tag)
@@ -125,42 +125,48 @@ res_df <- merge(res_df, gff_map, by = "Geneid", all.x = TRUE, sort = FALSE)
 still_na <- is.na(res_df$locus_tag)
 res_df$locus_tag[still_na] <- sub("^gene-", "", res_df$Geneid[still_na])
 
-# Parse KEGG BRITE for 09122 Translation & AA-tRNA synthetases
+# Parse KEGG BRITE for Translation pathways + protein families & AA-tRNA synthetases
 keg_lines <- readLines(kegg_file, warn = FALSE)
 
-in_translation <- FALSE
-in_aatRNA      <- FALSE
-trans_loci     <- character(0)
-aatRNA_loci    <- character(0)
-kegg_locus     <- character(0)
-kegg_symbol    <- character(0)
+in_translation_b <- FALSE
+in_translation_c <- FALSE
+in_aatRNA <- FALSE
+trans_loci <- character(0)
+aatRNA_loci <- character(0)
+kegg_locus <- character(0)
+kegg_symbol <- character(0)
 
 for (ln in keg_lines) {
+  ln <- gsub("<[^>]+>", "", ln)
   if (grepl("^A", ln)) {
-    in_translation <- FALSE
-    in_aatRNA      <- FALSE
+    in_translation_b <- FALSE
+    in_translation_c <- FALSE
+    in_aatRNA <- FALSE
   } else if (grepl("^B\\s+", ln, perl = TRUE)) {
-    in_translation <- grepl("^B\\s+09122\\b", ln, perl = TRUE)
-    in_aatRNA      <- FALSE
+    in_translation_b <- grepl("^B\\s+09122\\b", ln, perl = TRUE)
+    in_translation_c <- FALSE
+    in_aatRNA <- FALSE
   } else if (grepl("^C\\s+", ln, perl = TRUE)) {
-    in_aatRNA <- in_translation && grepl("^C\\s+00970\\b", ln, perl = TRUE)
+    in_translation_c <- in_translation_b ||
+      grepl("^C\\s+(03010|00970|03011|03009|03016|03012)\\b", ln, perl = TRUE)
+    in_aatRNA <- grepl("^C\\s+00970\\b", ln, perl = TRUE)
   } else if (grepl("^D\\s+", ln, perl = TRUE)) {
     rest <- sub("^D\\s+", "", ln, perl = TRUE)
     lt   <- sub("[;\\s].*$", "", rest, perl = TRUE)
 
     before_tab <- sub("\t.*$", "", rest)
     sym <- NA_character_
-    if (grepl("^\\S+\\s+[A-Za-z0-9_.,-]+;", before_tab, perl = TRUE)) {
-      sym <- sub("^\\S+\\s+([A-Za-z0-9_.,-]+);.*$", "\\1", before_tab, perl = TRUE)
-    } else if (grepl("\tK[0-9]+\\s+[A-Za-z0-9_.,-]+;", rest, perl = TRUE)) {
-      sym <- sub("^.*\tK[0-9]+\\s+([A-Za-z0-9_.,-]+);.*$", "\\1", rest, perl = TRUE)
+    if (grepl("^\\S+\\s+[A-Za-z0-9_.-]+(,\\s*[A-Za-z0-9_.-]+)*;", before_tab, perl = TRUE)) {
+      sym <- sub("^\\S+\\s+([A-Za-z0-9_.-]+(,\\s*[A-Za-z0-9_.-]+)*);.*$", "\\1", before_tab, perl = TRUE)
+    } else if (grepl("\tK[0-9]+\\s+[A-Za-z0-9_.-]+(,\\s*[A-Za-z0-9_.-]+)*;", rest, perl = TRUE)) {
+      sym <- sub("^.*\tK[0-9]+\\s+([A-Za-z0-9_.-]+(,\\s*[A-Za-z0-9_.-]+)*);.*$", "\\1", rest, perl = TRUE)
     }
     if (!is.na(sym)) sym <- trimws(strsplit(sym, ",", fixed = TRUE)[[1]][1])
 
-    kegg_locus  <- c(kegg_locus, lt)
+    kegg_locus <- c(kegg_locus, lt)
     kegg_symbol <- c(kegg_symbol, sym)
 
-    if (in_translation) {
+    if (in_translation_c) {
       trans_loci <- c(trans_loci, lt)
     }
     if (in_aatRNA && grepl("tRNA synthetase|tRNA ligase", rest, ignore.case = TRUE)) {
@@ -169,7 +175,7 @@ for (ln in keg_lines) {
   }
 }
 
-trans_loci  <- unique(trans_loci)
+trans_loci <- unique(trans_loci)
 aatRNA_loci <- unique(aatRNA_loci)
 
 kegg_sym_df <- data.frame(locus_tag = kegg_locus, kegg_symbol = kegg_symbol,
@@ -199,6 +205,13 @@ res_df$is_translation <- res_df$locus_tag %in% trans_loci
 res_df$is_aa_tRNA_syn <- res_df$locus_tag %in% aatRNA_loci
 
 res_df <- res_df[order(res_df$padj, na.last = TRUE), ]
+
+cat("Translation genes matched:", sum(res_df$is_translation),
+    "| AA-tRNA synthetases:", sum(res_df$is_aa_tRNA_syn), "\n")
+cat("Fig. 3c highlighted genes found:",
+    paste(intersect(c("frr", "infA", "infB", "infC", "tsf", "pth"),
+                    res_df$gene_symbol[res_df$is_translation]), collapse = ", "), "\n")
+
 write.csv(res_df, file = out_csv, row.names = FALSE)
 
 
@@ -218,12 +231,12 @@ syn_df <- plot_tr[plot_tr$is_aa_tRNA_syn, ]
 
 # Build leader-line coordinates for highlighted translation factors
 label_offsets <- list(
-  frr  = c(-2.2,  2.2),
+  frr = c(-2.2,  2.2),
   infA = c(-1.5,  2.6),
-  tsf  = c( 2.2,  0.8),
+  tsf = c( 2.2,  0.8),
   infC = c( 2.6, -0.5),
   infB = c( 2.6, -0.7),
-  pth  = c(-4.8, -0.5)
+  pth = c(-4.8, -0.5)
 )
 
 label_rows <- lapply(names(label_offsets), function(g) {
@@ -233,11 +246,11 @@ label_rows <- lapply(names(label_offsets), function(g) {
     dy <- label_offsets[[g]][2]
     data.frame(
       label = g,
-      x     = plot_tr$log2BaseMean[hit[1]],
-      y     = plot_tr$log2FoldChange[hit[1]],
-      xend  = plot_tr$log2BaseMean[hit[1]] + dx,
-      yend  = plot_tr$log2FoldChange[hit[1]] + dy,
-      xlab  = plot_tr$log2BaseMean[hit[1]] + dx + ifelse(dx >= 0, 0.25, -0.25),
+      x = plot_tr$log2BaseMean[hit[1]],
+      y = plot_tr$log2FoldChange[hit[1]],
+      xend = plot_tr$log2BaseMean[hit[1]] + dx,
+      yend = plot_tr$log2FoldChange[hit[1]] + dy,
+      xlab = plot_tr$log2BaseMean[hit[1]] + dx + ifelse(dx >= 0, 0.25, -0.25),
       hjust = ifelse(dx >= 0, 0, 1),
       stringsAsFactors = FALSE
     )
@@ -304,13 +317,13 @@ plot_all$y_plot <- ifelse(plot_all$log2FoldChange >  ylim_supp,  ylim_supp + 0.1
                           plot_all$log2FoldChange))
 plot_all$clip_status <- ifelse(plot_all$log2FoldChange >  ylim_supp, "up",
                         ifelse(plot_all$log2FoldChange < -ylim_supp, "down", "normal"))
-plot_all$sig_status  <- ifelse(plot_all$significant, "Significant", "Non-significant")
+plot_all$sig_status <- ifelse(plot_all$significant, "Significant", "Non-significant")
 
 # Draw non-significant points first, significant on top
 plot_all <- plot_all[order(plot_all$significant), ]
 
 p_supp3 <- ggplot(plot_all, aes(x = baseMean, y = y_plot)) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey40", size = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey", size = 0.5) +
   geom_point(aes(fill = sig_status, shape = clip_status),
              colour = NA, size = 1.6, alpha = 0.55) +
   scale_x_log10(
@@ -321,11 +334,11 @@ p_supp3 <- ggplot(plot_all, aes(x = baseMean, y = y_plot)) +
   coord_cartesian(ylim = c(-4.2, 4.2)) +
   scale_fill_manual(
     values = c("Non-significant" = "black", "Significant" = "red"),
-    guide  = "none"
+    guide = "none"
   ) +
   scale_shape_manual(
     values = c("normal" = 21, "up" = 24, "down" = 25),
-    guide  = "none"
+    guide = "none"
   ) +
   labs(
     x = "Mean of normalized counts",
