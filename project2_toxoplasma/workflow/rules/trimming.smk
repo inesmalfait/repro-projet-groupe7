@@ -13,7 +13,7 @@ rule trimming:
     log:
         "logs/trimmomatic/{srr}.log"
     container:
-        "containers/trimmomatic.sif"
+        "https://zenodo.org/record/22145522/files/trimmomatic_0.39.0.img"
     shell:
         """
         mkdir -p results/trimmed logs/trimmomatic

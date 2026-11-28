@@ -3,7 +3,7 @@ rule install_venn_lib:
     output:
         directory("Rlib/VennDiagram")
     container:
-        "containers/deseq2.sif"
+        "docker://getwilds/deseq2:1.40.2"
     shell:
         """
         mkdir -p Rlib
@@ -23,7 +23,7 @@ rule venn:
     log:
         "logs/venn/venn.log"
     container:
-        "containers/deseq2.sif"
+        "docker://getwilds/deseq2:1.40.2"
     shell:
         """
         mkdir -p results/figures logs/venn

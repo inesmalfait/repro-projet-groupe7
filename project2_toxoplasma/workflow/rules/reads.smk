@@ -7,7 +7,7 @@ rule download_reads:
     log:
         "logs/sra/{srr}.log"
     container:
-        "containers/sratoolkit.sif"
+        "https://zenodo.org/record/10894351/files/sratoolkit_3.1.0.img"
     shell:
         """
         mkdir -p data/raw/fastq logs/sra

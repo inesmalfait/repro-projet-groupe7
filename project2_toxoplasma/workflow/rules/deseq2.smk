@@ -16,7 +16,7 @@ rule deseq2:
     log:
         "logs/deseq2/deseq2.log"
     container:
-        "containers/deseq2.sif"
+        "docker://getwilds/deseq2:1.40.2"
     shell:
         """
         mkdir -p results/differential_expression logs/deseq2

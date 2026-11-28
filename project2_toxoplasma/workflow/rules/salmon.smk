@@ -10,7 +10,7 @@ rule salmon_index:
     log:
         "logs/salmon/index.log"
     container:
-        "containers/salmon.sif"
+        "https://zenodo.org/record/22144681/files/salmon_1.2.0.img"
     shell:
         """
         mkdir -p logs/salmon data/processed
@@ -35,7 +35,7 @@ rule salmon_quant:
     log:
         "logs/salmon/{srr}.log"
     container:
-        "containers/salmon.sif"
+        "https://zenodo.org/record/22144681/files/salmon_1.2.0.img"
     shell:
         """
         mkdir -p results/quantification/{wildcards.srr} logs/salmon
