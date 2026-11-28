@@ -30,7 +30,7 @@ rule all:
         "results/differential_expression/DESeq2_day33.rds",
 	
 	# Venn diagram
-        "results/figures/venn_DET_day11_day33.pdf",
+        "results/figures/venn_DET_day11_day33.png",
         "results/figures/venn_DET_day11_day33_shared.csv",
 
 # Workflow rules

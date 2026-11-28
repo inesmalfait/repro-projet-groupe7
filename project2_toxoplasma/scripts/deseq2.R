@@ -165,11 +165,11 @@ for (tp in c("11", "33")) {
 
     # DET selection according to project thresholds
     det <- res_df[
-        !is.na(res_df$pvalue) &
-        res_df$pvalue < 0.05 &
-        abs(res_df$log2FoldChange) >= 1.5,
-        ,
-        drop = FALSE
+        !is.na(res_df$padj) &
+        res_df$padj < 0.05 & 
+	abs(res_df$log2FoldChange) >= 1.5, 
+	, 
+	drop = FALSE
     ]
 
     write.csv(
