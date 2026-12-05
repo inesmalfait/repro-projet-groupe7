@@ -10,20 +10,20 @@ suppressPackageStartupMessages({
 
 # Parse command-line arguments
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) < 6) {
+if (length(args) < 7) {
   stop(paste(
     "Usage: Rscript deseq2_analysis.R <counts.txt> <reference.gff>",
-    "<kegg_sao00001.keg> <out_csv> <out_fig3c.pdf> <out_supp3.pdf> [aureowiki.tsv]"
+    "<kegg_sao00001.keg> <uniprot.tsv> <out_csv> <out_fig3c.pdf> <out_supp3.pdf>"
   ))
 }
 
-counts_file <- args[1]
-gff_file <- args[2]
-kegg_file <- args[3]
-out_csv <- args[4]
-out_fig3c <- args[5]
-out_supp3 <- args[6]
-aureowiki_file <- if (length(args) >= 7) args[7] else NULL
+counts_file  <- args[1]
+gff_file     <- args[2]
+kegg_file    <- args[3]
+uniprot_file <- args[4]
+out_csv      <- args[5]
+out_fig3c    <- args[6]
+out_supp3    <- args[7]
 
 dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 dir.create(dirname(out_fig3c), recursive = TRUE, showWarnings = FALSE)
@@ -184,16 +184,40 @@ res_df <- merge(res_df, kegg_sym_df, by = "locus_tag", all.x = TRUE, sort = FALS
 res_df$gene_symbol <- ifelse(!is.na(res_df$gff_gene) & nzchar(res_df$gff_gene),
                              res_df$gff_gene, res_df$kegg_symbol)
 
-# Optional AureoWiki TSV override if supplied as 7th argument
-if (!is.null(aureowiki_file) && file.exists(aureowiki_file)) {
-  aw <- read.delim(aureowiki_file, check.names = FALSE, stringsAsFactors = FALSE, quote = "")
-  lt_col  <- which(sapply(aw, function(col) any(grepl("^SAOUHSC_", col))))[1]
-  sym_col <- grep("pan gene symbol|^symbol$|^gene$", colnames(aw), ignore.case = TRUE)[1]
-  if (!is.na(lt_col) && !is.na(sym_col)) {
-    aw_map <- setNames(aw[[sym_col]], aw[[lt_col]])
-    aw_hit <- aw_map[res_df$locus_tag]
-    use_aw <- !is.na(aw_hit) & nzchar(aw_hit) & aw_hit != "-"
-    res_df$gene_symbol[use_aw] <- aw_hit[use_aw]
+# Apply curated UniProt gene symbols using ordered locus names
+if (file.exists(uniprot_file)) {
+  up <- read.delim(
+    uniprot_file,
+    sep = "\t",
+    header = TRUE,
+    check.names = FALSE,
+    stringsAsFactors = FALSE,
+    quote = ""
+  )
+
+  oln_col  <- grep("ordered locus", colnames(up), ignore.case = TRUE)[1]
+  prim_col <- grep("primary", colnames(up), ignore.case = TRUE)[1]
+
+  if (!is.na(oln_col) && !is.na(prim_col)) {
+    oln_list <- strsplit(trimws(up[[oln_col]]), "\\s+")
+    up_loci  <- unlist(oln_list)
+    up_syms  <- rep(trimws(up[[prim_col]]), sapply(oln_list, length))
+
+    valid <- !is.na(up_loci) & !is.na(up_syms) &
+             nzchar(up_loci) & nzchar(up_syms) &
+             !grepl("^SAOUHSC_", up_syms)
+    up_loci <- up_loci[valid]
+    up_syms <- up_syms[valid]
+
+    keep   <- !duplicated(up_loci)
+    up_map <- setNames(up_syms[keep], up_loci[keep])
+
+    up_hit <- up_map[res_df$locus_tag]
+    use_up <- !is.na(up_hit) & nzchar(up_hit)
+    res_df$gene_symbol[use_up] <- up_hit[use_up]
+    cat("UniProt gene symbols applied:", sum(use_up), "\n")
+  } else {
+    warning("Could not find 'ordered locus' and 'primary' columns in UniProt TSV.")
   }
 }
 
