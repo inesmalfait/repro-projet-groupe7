@@ -124,11 +124,20 @@ rule download_kegg_brite:
         wget -O {output} "https://rest.kegg.jp/get/br:sao00001"
         """
 
+rule download_uniprot:
+    output:
+        "results/annotations/uniprot_nctc8325.tsv"
+    shell:
+        """
+        wget -O {output} "https://rest.uniprot.org/uniprotkb/stream?format=tsv&query=%28proteome%3AUP000008816%29&fields=gene_oln%2Cgene_primary%2Cgene_names"
+        """
+
 rule DE_analysis:
     input:
         counts="results/counts/counts.txt",
         gff="results/genome/reference.gff",
         kegg="results/annotations/kegg_sao00001.keg",
+        uniprot="results/annotations/uniprot_nctc8325.tsv",
         script="scripts/deseq2_analysis.R",
     output:
         csv="results/deseq2/deseq2_results.csv",
@@ -138,5 +147,5 @@ rule DE_analysis:
         "https://zenodo.org/records/24558817/files/deseq2_1.16.img"
     shell:
         """
-        Rscript {input.script} {input.counts} {input.gff} {input.kegg} {output.csv} {output.fig3c} {output.supp3}
+        Rscript {input.script} {input.counts} {input.gff} {input.kegg} {input.uniprot} {output.csv} {output.fig3c} {output.supp3}
         """
