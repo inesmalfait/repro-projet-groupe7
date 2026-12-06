@@ -1,9 +1,36 @@
-# repro-projet-groupe7
+# Reprohackathon M2 BIBS-IA (2026) — Group 7
 
-Article 1 links:
+Reproducible RNA-Seq analysis pipelines developed for the **UE Reprohackathon**, using **Snakemake**, **Apptainer/Singularity**, and **Git**.
 
-Article 1: https://www.nature.com/articles/s41467-020-15966-7
+## Group members
 
-S. aureus genome: https://www.ncbi.nlm.nih.gov/nuccore/CP000253.1
+* **Inés MALFAIT**
+* **Stefan KASSEM**
+* **Andrés GARCÍA MORENO**
+* **Mathis DA SILVA CARVALHO**
 
-RNA-Seq reads: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE139659
+## Sub-projects
+
+* **[Project 1 (`article1/`)](article1/README.md):** Reproduction of Peyrusson *et al.* (*Nature Communications*, 2020) — transcriptional profiling of intracellular *Staphylococcus aureus* persister cells exposed to oxacillin (SRA: `SRP227811` / GEO: `GSE139659`), reproducing differential expression results, Fig. 3c, and Supplementary Fig. 3.
+* **[Project 2 (`article2/`)](article2/README.md):** Reproduction of Hu *et al.* (*Frontiers in Microbiology*, 2020) — host brain transcriptomic profiling in mice infected with *Toxoplasma gondii* oocysts at acute (day 11) and chronic (day 33) stages (SRA: `PRJNA483261`).
+
+## Prerequisites
+
+* **Snakemake** (`>= 7.0`, tested with `9.27.2`)
+* **Apptainer / Singularity** (`--use-apptainer`)
+
+## Quick start
+
+To run **Project 1**:
+```bash
+cd article1
+chmod +x run.sh
+./run.sh
+```
+
+To run **Project 2**:
+```bash
+cd article2
+chmod +x run.sh
+./run.sh
+```
