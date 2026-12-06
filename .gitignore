@@ -1,6 +1,10 @@
 .DS_Store
 docker/
 images/
+<<<<<<< HEAD
 results/
 containers/
 *.img
+=======
+results/
+>>>>>>> origin/article1_snakefile
