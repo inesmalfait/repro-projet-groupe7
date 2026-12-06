@@ -143,9 +143,10 @@ rule DE_analysis:
         csv="results/deseq2/deseq2_results.csv",
         fig3c="results/plots/fig3c_ma_translation.pdf",
         supp3="results/plots/supp_fig3_ma_all.pdf",
+        supp3_shrunk="results/plots/supp_fig3_ma_all_shrunk.pdf",
     container:
         "https://zenodo.org/records/24558817/files/deseq2_1.16.img"
     shell:
         """
-        Rscript {input.script} {input.counts} {input.gff} {input.kegg} {input.uniprot} {output.csv} {output.fig3c} {output.supp3}
+        Rscript {input.script} {input.counts} {input.gff} {input.kegg} {input.uniprot} {output.csv} {output.fig3c} {output.supp3} {output.supp3_shrunk}
         """

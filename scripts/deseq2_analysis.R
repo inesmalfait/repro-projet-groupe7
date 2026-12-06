@@ -13,7 +13,8 @@ args <- commandArgs(trailingOnly = TRUE)
 if (length(args) < 7) {
   stop(paste(
     "Usage: Rscript deseq2_analysis.R <counts.txt> <reference.gff>",
-    "<kegg_sao00001.keg> <uniprot.tsv> <out_csv> <out_fig3c.pdf> <out_supp3.pdf>"
+    "<kegg_sao00001.keg> <uniprot.tsv> <out_csv> <out_fig3c.pdf> <out_supp3.pdf>",
+    "<out_supp3_shrunk.pdf>"
   ))
 }
 
@@ -24,10 +25,12 @@ uniprot_file <- args[4]
 out_csv      <- args[5]
 out_fig3c    <- args[6]
 out_supp3    <- args[7]
+out_supp3_shrunk <- args[8]
 
 dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 dir.create(dirname(out_fig3c), recursive = TRUE, showWarnings = FALSE)
 dir.create(dirname(out_supp3), recursive = TRUE, showWarnings = FALSE)
+dir.create(dirname(out_supp3_shrunk), recursive = TRUE, showWarnings = FALSE)
 
 # Load featureCounts matrix and map SRR runs to experimental conditions
 counts_raw <- read.delim(
@@ -79,9 +82,16 @@ res <- results(
   pAdjustMethod = "BH"
 )
 
+res_shrunk <- lfcShrink(
+  dds,
+  contrast = c("condition", "persister", "control"),
+  res = res
+)
+
 res_df <- as.data.frame(res)
 res_df$Geneid <- rownames(res_df)
 res_df$significant <- !is.na(res_df$padj) & res_df$padj < 0.05
+res_df$log2FoldChange_shrunk <- res_shrunk[rownames(res_df), "log2FoldChange"]
 
 cat("Total genes tested:", nrow(res_df), "\n")
 cat("Differentially expressed genes (padj < 0.05):", sum(res_df$significant), "\n")
@@ -372,4 +382,50 @@ p_supp3 <- ggplot(plot_all, aes(x = baseMean, y = y_plot)) +
 
 pdf(out_supp3, width = 7.5, height = 6)
 print(p_supp3)
+dev.off()
+
+
+
+### Plot Supplementary Fig. 3 (with LFC shrinkage, matching Sequana/published style)
+plot_shrunk <- res_df[!is.na(res_df$baseMean) & res_df$baseMean > 0 &
+                      !is.na(res_df$log2FoldChange_shrunk), ]
+
+plot_shrunk$y_plot <- ifelse(plot_shrunk$log2FoldChange_shrunk >  ylim_supp,  ylim_supp + 0.12,
+                      ifelse(plot_shrunk$log2FoldChange_shrunk < -ylim_supp, -ylim_supp - 0.12,
+                             plot_shrunk$log2FoldChange_shrunk))
+plot_shrunk$clip_status <- ifelse(plot_shrunk$log2FoldChange_shrunk >  ylim_supp, "up",
+                           ifelse(plot_shrunk$log2FoldChange_shrunk < -ylim_supp, "down", "normal"))
+plot_shrunk$sig_status <- ifelse(plot_shrunk$significant, "Significant", "Non-significant")
+plot_shrunk <- plot_shrunk[order(plot_shrunk$significant), ]
+
+p_supp3_shrunk <- ggplot(plot_shrunk, aes(x = baseMean, y = y_plot)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50", size = 0.5) +
+  geom_point(aes(colour = sig_status, fill = sig_status, shape = clip_status),
+             size = 1.6, alpha = 0.6) +
+  scale_x_log10(
+    breaks = c(1, 100, 10000),
+    labels = c(expression(10^0), expression(10^2), expression(10^4))
+  ) +
+  scale_y_continuous(breaks = seq(-4, 4, by = 2)) +
+  coord_cartesian(ylim = c(-4.2, 4.2)) +
+  scale_colour_manual(
+    values = c("Non-significant" = "black", "Significant" = "red"),
+    guide = "none"
+  ) +
+  scale_fill_manual(
+    values = c("Non-significant" = "black", "Significant" = "red"),
+    guide = "none"
+  ) +
+  scale_shape_manual(
+    values = c("normal" = 16, "up" = 24, "down" = 25),
+    guide = "none"
+  ) +
+  labs(
+    x = "Mean of normalized counts",
+    y = expression(log[2] ~ "fold change")
+  ) +
+  theme_gray(base_size = 12)
+
+pdf(out_supp3_shrunk, width = 7.5, height = 6)
+print(p_supp3_shrunk)
 dev.off()
