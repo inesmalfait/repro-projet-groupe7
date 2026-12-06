@@ -1,5 +1,6 @@
-*.img
-containers/*.img
+.DS_Store
 docker/
 images/
-.DS_Store
+results/
+containers/
+*.img
