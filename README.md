@@ -17,7 +17,26 @@ Reproducible RNA-Seq analysis pipelines developed for the **UE Reprohackathon**,
 ## Prerequisites
 
 * **Snakemake** (`>= 7.0`, tested with `9.27.2`)
-* **Apptainer / Singularity** (`--use-apptainer`)
+* **Apptainer / Singularity** (`>= 1.1`, tested with Apptainer `1.5.5`, invoked via `--use-apptainer`)
+* **wget**, **gzip**, and standard shell utilities
+
+### Installing prerequisites on a fresh Ubuntu VM (if not pre-installed)
+
+1. **Install Apptainer and pipx:**
+   ```bash
+   sudo add-apt-repository -y ppa:apptainer/ppa
+   sudo apt update
+   sudo apt install -y apptainer pipx wget gzip
+   pipx ensurepath
+   source ~/.bashrc
+   apptainer --version
+   ```
+
+2. **Install Snakemake:**
+   ```bash
+   pipx install snakemake
+   snakemake --version
+   ```
 
 ## Quick start
 
