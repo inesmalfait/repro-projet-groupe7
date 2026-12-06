@@ -1,10 +1,49 @@
-.DS_Store
-docker/
-images/
-<<<<<<< HEAD
+# runtime cache
+.snakemake/
+
+# outputs and large data files
 results/
+data/
+logs/
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.sam
+*.bam
+*.bam.bai
+*.ebwt
+*.gtf
+*.gff
+*.gff3
+*.fa
+*.fasta
+*.fna
+
+# images
 containers/
+images/
+docker/
 *.img
-=======
-results/
->>>>>>> origin/article1_snakefile
+*.sif
+*.simg
+*.sqfs
+
+# R and Python
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+Rplots.pdf
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# OS, editor and IDE metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
