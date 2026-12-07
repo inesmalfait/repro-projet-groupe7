@@ -48,6 +48,16 @@ chmod +x run.sh
 ```
 
 To run **Project 2**:
+
+**Important — Snakemake/PuLP compatibility:** When installing Snakemake with `pipx`, inject `pulp<2.8` into the Snakemake environment to avoid dependency compatibility issues:
+
+```bash
+pipx install snakemake
+pipx inject snakemake "pulp<2.8"
+```
+
+This compatibility requirement was identified during the setup of the project environment.
+
 ```bash
 cd article2
 chmod +x run.sh
