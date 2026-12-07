@@ -12,7 +12,7 @@ Reproducible RNA-Seq analysis pipelines developed for the **UE Reprohackathon**,
 ## Sub-projects
 
 * **[Project 1 (`article1/`)](article1/README.md):** Reproduction of Peyrusson *et al.* (*Nature Communications*, 2020) — transcriptional profiling of intracellular *Staphylococcus aureus* persister cells exposed to oxacillin (SRA: `SRP227811` / GEO: `GSE139659`), reproducing differential expression results, Fig. 3c, and Supplementary Fig. 3.
-* **[Project 2 (`article2/`)](article2/README.md):** Reproduction of Hu *et al.* (*Frontiers in Microbiology*, 2020) — host brain transcriptomic profiling in mice infected with *Toxoplasma gondii* oocysts at acute (day 11) and chronic (day 33) stages (SRA: `PRJNA483261`).
+* **[Project 2 (`project2_toxoplasma/`)](project2_toxoplasma/README.md):** Reproduction of Hu *et al.* (*Frontiers in Microbiology*, 2020) — host brain transcriptomic profiling in mice infected with *Toxoplasma gondii* oocysts at acute (day 11) and chronic (day 33) stages (SRA: `PRJNA483261`).
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ chmod +x run.sh
 ./run.sh
 ```
 
-To run **Project 2**:
+To run **project2_toxoplasma**:
 
 **Important — Snakemake/PuLP compatibility:** When installing Snakemake with `pipx`, inject `pulp<2.8` into the Snakemake environment to avoid dependency compatibility issues:
 
@@ -59,7 +59,7 @@ pipx inject snakemake "pulp<2.8"
 This compatibility requirement was identified during the setup of the project environment.
 
 ```bash
-cd article2
+cd project2_toxoplasma
 chmod +x run.sh
 ./run.sh
 ```
