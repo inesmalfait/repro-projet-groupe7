@@ -176,7 +176,7 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/inesmalfait/repro-projet-groupe7.git
-cd repro-projet-groupe7/article2
+cd repro-projet-groupe7/project2_toxoplasma
 ```
 
 Make the execution script executable:
